@@ -1,0 +1,3233 @@
+{
+  "info": {
+    "_postman_id": "e246ead0-b21c-44bc-bd63-c9b0d4ccbf32",
+    "name": "Bluepoint Copy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52337838",
+    "_collection_link": "https://go.postman.co/collection/52337838-e246ead0-b21c-44bc-bd63-c9b0d4ccbf32?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Appointment-Single-Visitor",
+          "item": [
+            {
+              "name": "Create Appointment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving appointment id as a environment variable\r",
+                      "\r",
+                      "let response = pm.response.json();\r",
+                      "let appointmentId = response[0];\r",
+                      "pm.environment.set(\"appointmentId\", appointmentId);\r",
+                      "console.log(appointmentId)\r",
+                      "\r",
+                      "// Test Validation\r",
+                      "\r",
+                      "pm.test(\"Appointment has been created\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response format includes UTF‑8\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql(\"application/json; charset=utf-8\");\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Retrieve the current time to use as both the start time and end time.\r",
+                      "\r",
+                      "let startTime = new Date();\r",
+                      "let endTime = new Date(startTime.getTime() + 60 * 60 * 1000);\r",
+                      "\r",
+                      "function toISOWithOffset(date) {\r",
+                      "  // ISO string with Z at end\r",
+                      "  let iso = date.toISOString();\r",
+                      "  // Replace Z with +00:00\r",
+                      "  return iso.replace('Z', '+00:00');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "pm.environment.set(\"startTime\", startTimeFormatted);\r",
+                      "pm.environment.set(\"endTime\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(\"Start Time:\", startTimeFormatted);\r",
+                      "console.log(\"End Time (1 hour later):\", endTimeFormatted);\r",
+                      "\r",
+                      "// Preparing sample/dummy data for input fields \r",
+                      "\r",
+                      "function randomLetters(len) {\r",
+                      "  var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\r",
+                      "  var out = \"\";\r",
+                      "  for (var i = 0; i < len; i++) {\r",
+                      "    out += chars.charAt(Math.floor(Math.random() * chars.length));\r",
+                      "  }\r",
+                      "  return out;\r",
+                      "}\r",
+                      "\r",
+                      "var dummyAlphabets = randomLetters(20);\r",
+                      "\r",
+                      "var aptTitle = \"Test-\" + dummyAlphabets;\r",
+                      "var des = \"Description-\" + dummyAlphabets;\r",
+                      "var note = \"Notes-\"+ dummyAlphabets;\r",
+                      "\r",
+                      "pm.environment.set(\"aptTitle\", aptTitle);\r",
+                      "pm.environment.set(\"des\", des);\r",
+                      "pm.environment.set(\"note\", note);\r",
+                      "\r",
+                      "var dummyAlphanumeric = Math.random().toString(36).substring(2);\r",
+                      "\r",
+                      "var fname = \"Fname-\" + dummyAlphanumeric;\r",
+                      "var lname = \"Lname-\" + dummyAlphanumeric;\r",
+                      "var emel = \"Email\" + dummyAlphanumeric + \"@exampal.com\";\r",
+                      "\r",
+                      "pm.environment.set(\"fname\", fname);\r",
+                      "pm.environment.set(\"lname\",lname);\r",
+                      "pm.environment.set(\"emel\", emel);\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n    {\r\n        /* Omitting the offset may cause unexpected results.  */\r\n        \"Start\": \"{{startTime}}\",\r\n        \"End\": \"{{endTime}}\",\r\n        /* Title/Subject of the meeting. */\r\n        \"Subject\": \"{{aptTitle}}\",\r\n        \"Description\": \"{{des}}\",\r\n        \"Notes\": \"{{note}}\",\r\n        /* Get from \"Host/Get Host Locations\". */\r\n        \"OccupierId\": 439,\r\n        /* Specify the method in which the appointment was created.\r\n                CalendarEmailInvitation = 0\r\n\t            Api = 3\r\n\t            Kiosk = 4\r\n\t            BluepointUI = 6 */\r\n        \"CreationMethod\": 6,\r\n        \"CheckInVisitors\": false,\r\n        \"Visitors\": [\r\n            {\r\n                /* Required. */\r\n                \"firstName\": \"{{fname}}\",\r\n                /* Required. */\r\n                \"lastName\": \"{{lname}}\",\r\n                /* Required for invite to be sent. */\r\n                \"emailAddress\": \"{{emel}}\",\r\n                \"companyName\": \"sidComp\"\r\n                /* Uses Site default if not provided. */\r\n                //\"TypeId\": 744\r\n            }\r\n        ],\r\n        /* Required. Exactly one PrimaryHost is required to create an Appointment. */\r\n        //\"PrimaryHostUserId\": 40028,\r\n        \"PrimaryHostEmailAddress\": \"apitenanthost@example.com\",\r\n        \"AdhocHost\": \"API-Test AdhocHost\",\r\n        \"AdditionalHosts\": [\r\n            // 40063,\r\n        ],\r\n        \"AdditionalHostsEmailAddresses\": [\r\n            //\"\"\r\n        ]\r\n    }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/appointments/",
+                  "protocol": "https",
+                  "host": [
+                    "bluepoint",
+                    "elevateqa",
+                    "cafe"
+                  ],
+                  "path": [
+                    "bluepointnet",
+                    "api",
+                    "connect",
+                    "appointments",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Appointment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving Visitor id as a environment variable\r",
+                      "\r",
+                      "let vResponse = pm.response.json();\r",
+                      "let vId = vResponse.Visitors[0].Id;\r",
+                      "pm.environment.set(\"vId\", vId);\r",
+                      "console.log(vId);\r",
+                      "\r",
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment details fetched\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response format includes UTF‑8\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql(\"application/json; charset=utf-8\");\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/appointments/{{appointmentId}}",
+                  "protocol": "https",
+                  "host": [
+                    "bluepoint",
+                    "elevateqa",
+                    "cafe"
+                  ],
+                  "path": [
+                    "bluepointnet",
+                    "api",
+                    "connect",
+                    "appointments",
+                    "{{appointmentId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check In Visitors",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Visitor has checked in\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[{{vId}}]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/visitors/checkin",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "visitors",
+                    "checkin"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Enter Visitor",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Visitor has been entered\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[{{vId}}]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/visitors/entered",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "visitors",
+                    "entered"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check Out Visitors",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Visitor has checked out\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[{{vId}}]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/visitors/checkout/",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "visitors",
+                    "checkout",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Recurrent Appointments",
+          "item": [
+            {
+              "name": "Daily Recurring Appointment",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Retrieve the current time to use as both the start time and end time.\r",
+                      "\r",
+                      "let startTime = new Date();\r",
+                      "let endTime = new Date(startTime.getTime() + 60 * 60 * 1000);\r",
+                      "\r",
+                      "function toISOWithOffset(date) {\r",
+                      "  // ISO string with Z at end\r",
+                      "  let iso = date.toISOString();\r",
+                      "  // Replace Z with +00:00\r",
+                      "  return iso.replace('Z', '+00:00');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "pm.environment.set(\"startTime\", startTimeFormatted);\r",
+                      "pm.environment.set(\"endTime\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(\"Start Time:\", startTimeFormatted);\r",
+                      "console.log(\"End Time (1 hour later):\", endTimeFormatted);\r",
+                      "\r",
+                      "// Preparing sample/dummy data for input fields \r",
+                      "\r",
+                      "function randomLetters(len) {\r",
+                      "  var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\r",
+                      "  var out = \"\";\r",
+                      "  for (var i = 0; i < len; i++) {\r",
+                      "    out += chars.charAt(Math.floor(Math.random() * chars.length));\r",
+                      "  }\r",
+                      "  return out;\r",
+                      "}\r",
+                      "\r",
+                      "var dummyAlphabets = randomLetters(20);\r",
+                      "\r",
+                      "var aptTitle = \"Test-\" + dummyAlphabets;\r",
+                      "var des = \"Description-\" + dummyAlphabets;\r",
+                      "var note = \"Notes-\"+ dummyAlphabets;\r",
+                      "\r",
+                      "pm.environment.set(\"aptTitle\", aptTitle);\r",
+                      "pm.environment.set(\"des\", des);\r",
+                      "pm.environment.set(\"note\", note);\r",
+                      "\r",
+                      "var dummyAlphanumeric = Math.random().toString(36).substring(2);\r",
+                      "\r",
+                      "var fname = \"Fname-\" + dummyAlphanumeric;\r",
+                      "var lname = \"Lname-\" + dummyAlphanumeric;\r",
+                      "var emel = \"Email\" + dummyAlphanumeric + \"@exampal.com\";\r",
+                      "\r",
+                      "pm.environment.set(\"fname\", fname);\r",
+                      "pm.environment.set(\"lname\",lname);\r",
+                      "pm.environment.set(\"emel\", emel);\r",
+                      "\r",
+                      "// Future end date for recurrent appointment\r",
+                      "var moment = require('moment');\r",
+                      "\r",
+                      "// 10 days after today\r",
+                      "var futureDate = moment().add(10, 'days').format('YYYY-MM-DD');\r",
+                      "\r",
+                      "// Save to environment variable\r",
+                      "pm.environment.set('futureDatePlus10', futureDate);\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving appointment id as a environment variable\r",
+                      "\r",
+                      "let response = pm.response.json();\r",
+                      "let appointmentId = response[0];\r",
+                      "pm.environment.set(\"appointmentId\", appointmentId);\r",
+                      "console.log(appointmentId)\r",
+                      "\r",
+                      "pm.test(\"Apppointment has been created\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n    {\r\n        \"Start\": \"{{startTime}}\",\r\n        \"End\": \"{{endTime}}\",\r\n        /* Title/Subject of the meeting. */\r\n        \"Subject\": \"{{aptTitle}}\",\r\n        \"Description\": \"{{des}}\",\r\n        \"Notes\": \"{{note}}\",\r\n        /* Get from \"Host/Get Host Locations\". */\r\n        \"OccupierId\": 439,\r\n        /* At least one Visitor is required to create an Appointment. */\r\n        \"Visitors\": [\r\n            {\r\n                /* Required. */\r\n                \"firstName\": \"{{fname}}\",\r\n                /* Required. */\r\n                \"lastName\": \"{{lname}}\",\r\n                /* Required for invite to be sent. */\r\n                \"emailAddress\": \"{{emel}}\",\r\n                \"companyName\": \"sidComp\"\r\n                /* Uses Site default if not provided. */\r\n                //\"TypeId\": 744\r\n            }\r\n        ],\r\n        /* Required. Exactly one PrimaryHost is required to create an Appointment. */\r\n        //\"PrimaryHostUserId\": 40063,\r\n        \"PrimaryHostEmailAddress\": \"apitenanthost@example.com\",\r\n        \"AdditionalHosts\": [\r\n            // 40063,\r\n            // 40028\r\n        ],\r\n        \"AdditionalHostsEmailAddresses\": [\r\n            // \"pratul.pawar@yardi.com\"\r\n        ],\r\n        //\"RecurrenceSeries\" : \"4D2987C6-EB8D-496C-9438-25D2A52C2AB7\",\r\n        /* Optional. */\r\n        \"Recurrence\": {\r\n            /* Required. 0 = Daily, 1 = Weekly, 2 = DaysOfMonth, 3 = DatesOfMonth. */\r\n            \"Type\": 0,\r\n            /* Required. Date that recurrence will stop. */\r\n            \"End\": \"{{futureDatePlus10}}\",\r\n            /* Required. Greater than 0. 1 = every, 2 = alternating, 3 = every 3rd etc. */\r\n            \"RepeatInterval\": 1,\r\n            /* This is only used if Type = 1 (Weekly). Requires at least 1 value if Type == 1. */\r\n            /* 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n            \"DayOfWeekRecurrence\": [\r\n                0,\r\n                2,\r\n                4\r\n            ],\r\n            /* This is only used if Type = 2 (DaysOfMonth). Requires at least 1 value if Type == 2. */\r\n            \"DayOfMonthRecurrence\": [\r\n                {\r\n                    /* Required. 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n                    \"Day\": 0,\r\n                    /* Required. 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th, 4 = Last. */\r\n                    \"Occurrence\": 1\r\n                }\r\n            ],\r\n            /* This is only used if Type = 3 (DatesOfMonth). Requires at least 1 value if Type == 3. */\r\n            \"DateOfMonthRecurrence\": [\r\n                2,\r\n                3,\r\n                5,\r\n                7,\r\n                11\r\n            ]\r\n        }\r\n    }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Daily Get Appointment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving Visitor id as a environment variable\r",
+                      "\r",
+                      "let vResponse = pm.response.json();\r",
+                      "let vId = vResponse.Visitors[0].Id;\r",
+                      "pm.environment.set(\"vId\", vId);\r",
+                      "console.log(vId);\r",
+                      "\r",
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment details fetched\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response format includes UTF‑8\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql(\"application/json; charset=utf-8\");\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "/* Get Id from Dashboard controller methods or store when Appointment created. */",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/{{appointmentId}}",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    "{{appointmentId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Weekly Recurring Appointment",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Retrieve the current time to use as both the start time and end time.\r",
+                      "\r",
+                      "let startTime = new Date();\r",
+                      "let endTime = new Date(startTime.getTime() + 60 * 60 * 1000);\r",
+                      "\r",
+                      "function toISOWithOffset(date) {\r",
+                      "  // ISO string with Z at end\r",
+                      "  let iso = date.toISOString();\r",
+                      "  // Replace Z with +00:00\r",
+                      "  return iso.replace('Z', '+00:00');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "pm.environment.set(\"startTime\", startTimeFormatted);\r",
+                      "pm.environment.set(\"endTime\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(\"Start Time:\", startTimeFormatted);\r",
+                      "console.log(\"End Time (1 hour later):\", endTimeFormatted);\r",
+                      "\r",
+                      "// Preparing sample/dummy data for input fields \r",
+                      "\r",
+                      "function randomLetters(len) {\r",
+                      "  var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\r",
+                      "  var out = \"\";\r",
+                      "  for (var i = 0; i < len; i++) {\r",
+                      "    out += chars.charAt(Math.floor(Math.random() * chars.length));\r",
+                      "  }\r",
+                      "  return out;\r",
+                      "}\r",
+                      "\r",
+                      "var dummyAlphabets = randomLetters(20);\r",
+                      "\r",
+                      "var aptTitle = \"Test-\" + dummyAlphabets;\r",
+                      "var des = \"Description-\" + dummyAlphabets;\r",
+                      "var note = \"Notes-\"+ dummyAlphabets;\r",
+                      "\r",
+                      "pm.environment.set(\"aptTitle\", aptTitle);\r",
+                      "pm.environment.set(\"des\", des);\r",
+                      "pm.environment.set(\"note\", note);\r",
+                      "\r",
+                      "var dummyAlphanumeric = Math.random().toString(36).substring(2);\r",
+                      "\r",
+                      "var fname = \"Fname-\" + dummyAlphanumeric;\r",
+                      "var lname = \"Lname-\" + dummyAlphanumeric;\r",
+                      "var emel = \"Email\" + dummyAlphanumeric + \"@exampal.com\";\r",
+                      "\r",
+                      "pm.environment.set(\"fname\", fname);\r",
+                      "pm.environment.set(\"lname\",lname);\r",
+                      "pm.environment.set(\"emel\", emel);\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving appointment id as a environment variable\r",
+                      "\r",
+                      "let response = pm.response.json();\r",
+                      "let appointmentId = response[0];\r",
+                      "pm.environment.set(\"appointmentId\", appointmentId);\r",
+                      "console.log(appointmentId)\r",
+                      "\r",
+                      "pm.test(\"Apppointment has been created\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n    {\r\n        \"Start\": \"{{startTime}}\",\r\n        \"End\": \"{{endTime}}\",\r\n        /* Title/Subject of the meeting. */\r\n        \"Subject\": \"{{aptTitle}}\",\r\n        \"Description\": \"{{des}}\",\r\n        \"Notes\": \"{{note}}\",\r\n        /* Get from \"Host/Get Host Locations\". */\r\n        \"OccupierId\": 439,\r\n        /* At least one Visitor is required to create an Appointment. */\r\n        \"Visitors\": [\r\n            {\r\n                /* Required. */\r\n                \"firstName\": \"{{fname}}\",\r\n                /* Required. */\r\n                \"lastName\": \"{{lname}}\",\r\n                /* Required for invite to be sent. */\r\n                \"emailAddress\": \"{{emel}}\",\r\n                \"companyName\": \"sidComp\"\r\n                /* Uses Site default if not provided. */\r\n                //\"TypeId\": 744\r\n            }\r\n        ],\r\n        /* Required. Exactly one PrimaryHost is required to create an Appointment. */\r\n        //\"PrimaryHostUserId\": 40063,\r\n        \"PrimaryHostEmailAddress\": \"apitenanthost@example.com\",\r\n        \"AdditionalHosts\": [\r\n            // 40063,\r\n            // 40028\r\n        ],\r\n        \"AdditionalHostsEmailAddresses\": [\r\n            //\"pratul.pawar@yardi.com\"\r\n        ],\r\n        //\"RecurrenceSeries\" : \"4D2987C6-EB8D-496C-9438-25D2A52C2AB7\",\r\n        /* Optional. */\r\n        \"Recurrence\": {\r\n            /* Required. 0 = Daily, 1 = Weekly, 2 = DaysOfMonth, 3 = DatesOfMonth. */\r\n            \"Type\": 1,\r\n            /* Required. Date that recurrence will stop. */\r\n            \"End\": \"{{futureDatePlus10}}\",\r\n            /* Required. Greater than 0. 1 = every, 2 = alternating, 3 = every 3rd etc. */\r\n            \"RepeatInterval\": 1,\r\n            /* This is only used if Type = 1 (Weekly). Requires at least 1 value if Type == 1. */\r\n            /* 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n            \"DayOfWeekRecurrence\": [\r\n                3,\r\n                4\r\n            ],\r\n            /* This is only used if Type = 2 (DaysOfMonth). Requires at least 1 value if Type == 2. */\r\n            \"DayOfMonthRecurrence\": [\r\n                {\r\n                    /* Required. 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n                    \"Day\": 0,\r\n                    /* Required. 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th, 4 = Last. */\r\n                    \"Occurrence\": 1\r\n                }\r\n            ],\r\n            /* This is only used if Type = 3 (DatesOfMonth). Requires at least 1 value if Type == 3. */\r\n            \"DateOfMonthRecurrence\": [\r\n                2,\r\n                3,\r\n                5,\r\n                7,\r\n                11\r\n            ]\r\n        }\r\n    }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Weekly Get Appointment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving Visitor id as a environment variable\r",
+                      "\r",
+                      "let vResponse = pm.response.json();\r",
+                      "let vId = vResponse.Visitors[0].Id;\r",
+                      "pm.environment.set(\"vId\", vId);\r",
+                      "console.log(vId);\r",
+                      "\r",
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment details fetched\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response format includes UTF‑8\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql(\"application/json; charset=utf-8\");\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "/* Get Id from Dashboard controller methods or store when Appointment created. */",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/{{appointmentId}}",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    "{{appointmentId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Days Of Month Appointment",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Retrieve the current time to use as both the start time and end time.\r",
+                      "\r",
+                      "let startTime = new Date();\r",
+                      "let endTime = new Date(startTime.getTime() + 60 * 60 * 1000);\r",
+                      "\r",
+                      "function toISOWithOffset(date) {\r",
+                      "  // ISO string with Z at end\r",
+                      "  let iso = date.toISOString();\r",
+                      "  // Replace Z with +00:00\r",
+                      "  return iso.replace('Z', '+00:00');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "pm.environment.set(\"startTime\", startTimeFormatted);\r",
+                      "pm.environment.set(\"endTime\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(\"Start Time:\", startTimeFormatted);\r",
+                      "console.log(\"End Time (1 hour later):\", endTimeFormatted);\r",
+                      "\r",
+                      "// Preparing sample/dummy data for input fields \r",
+                      "\r",
+                      "function randomLetters(len) {\r",
+                      "  var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\r",
+                      "  var out = \"\";\r",
+                      "  for (var i = 0; i < len; i++) {\r",
+                      "    out += chars.charAt(Math.floor(Math.random() * chars.length));\r",
+                      "  }\r",
+                      "  return out;\r",
+                      "}\r",
+                      "\r",
+                      "var dummyAlphabets = randomLetters(20);\r",
+                      "\r",
+                      "var aptTitle = \"Test-\" + dummyAlphabets;\r",
+                      "var des = \"Description-\" + dummyAlphabets;\r",
+                      "var note = \"Notes-\"+ dummyAlphabets;\r",
+                      "\r",
+                      "pm.environment.set(\"aptTitle\", aptTitle);\r",
+                      "pm.environment.set(\"des\", des);\r",
+                      "pm.environment.set(\"note\", note);\r",
+                      "\r",
+                      "var dummyAlphanumeric = Math.random().toString(36).substring(2);\r",
+                      "\r",
+                      "var fname = \"Fname-\" + dummyAlphanumeric;\r",
+                      "var lname = \"Lname-\" + dummyAlphanumeric;\r",
+                      "var emel = \"Email\" + dummyAlphanumeric + \"@exampal.com\";\r",
+                      "\r",
+                      "pm.environment.set(\"fname\", fname);\r",
+                      "pm.environment.set(\"lname\",lname);\r",
+                      "pm.environment.set(\"emel\", emel);\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving appointment id as a environment variable\r",
+                      "\r",
+                      "let response = pm.response.json();\r",
+                      "let appointmentId = response[0];\r",
+                      "pm.environment.set(\"appointmentId\", appointmentId);\r",
+                      "console.log(appointmentId)\r",
+                      "\r",
+                      "pm.test(\"Apppointment has been created\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n    {\r\n        \"Start\": \"{{startTime}}\",\r\n        \"End\": \"{{endTime}}\",\r\n        /* Title/Subject of the meeting. */\r\n        \"Subject\": \"{{aptTitle}}\",\r\n        \"Description\": \"{{des}}\",\r\n        \"Notes\": \"{{note}}\",\r\n        /* Get from \"Host/Get Host Locations\". */\r\n        \"OccupierId\": 439,\r\n        /* At least one Visitor is required to create an Appointment. */\r\n        \"Visitors\": [\r\n            {\r\n                /* Required. */\r\n                \"firstName\": \"{{fname}}\",\r\n                /* Required. */\r\n                \"lastName\": \"{{lname}}\",\r\n                /* Required for invite to be sent. */\r\n                \"emailAddress\": \"{{emel}}\",\r\n                \"companyName\": \"sidComp\"\r\n                /* Uses Site default if not provided. */\r\n                //\"TypeId\": 744\r\n            }\r\n        ],\r\n        /* Required. Exactly one PrimaryHost is required to create an Appointment. */\r\n        //\"PrimaryHostUserId\": 40063,\r\n        \"PrimaryHostEmailAddress\": \"apitenanthost@example.com\",\r\n        \"AdditionalHosts\": [\r\n            // 40063,\r\n            // 40028\r\n        ],\r\n        \"AdditionalHostsEmailAddresses\": [\r\n            //\"pratul.pawar@yardi.com\"\r\n        ],\r\n        //\"RecurrenceSeries\" : \"4D2987C6-EB8D-496C-9438-25D2A52C2AB7\",\r\n        /* Optional. */\r\n        \"Recurrence\": {\r\n            /* Required. 0 = Daily, 1 = Weekly, 2 = DaysOfMonth, 3 = DatesOfMonth. */\r\n            \"Type\": 2,\r\n            /* Required. Date that recurrence will stop. */\r\n            \"End\": \"{{futureDatePlus10}}\",\r\n            /* Required. Greater than 0. 1 = every, 2 = alternating, 3 = every 3rd etc. */\r\n            \"RepeatInterval\": 1,\r\n            /* This is only used if Type = 1 (Weekly). Requires at least 1 value if Type == 1. */\r\n            /* 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n            \"DayOfWeekRecurrence\": [\r\n                3,\r\n                4\r\n            ],\r\n            /* This is only used if Type = 2 (DaysOfMonth). Requires at least 1 value if Type == 2. */\r\n            \"DayOfMonthRecurrence\": [\r\n                {\r\n                    /* Required. 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n                    \"Day\": 3, \r\n                    /* Required. 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th, 4 = Last. */\r\n                    \"Occurrence\": 1\r\n                }\r\n            ],\r\n            /* This is only used if Type = 3 (DatesOfMonth). Requires at least 1 value if Type == 3. */\r\n            \"DateOfMonthRecurrence\": [\r\n                2,\r\n                3,\r\n                5,\r\n                7,\r\n                11\r\n            ]\r\n        }\r\n    }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Days Of Month Appointment Copy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving Visitor id as a environment variable\r",
+                      "\r",
+                      "let vResponse = pm.response.json();\r",
+                      "let vId = vResponse.Visitors[0].Id;\r",
+                      "pm.environment.set(\"vId\", vId);\r",
+                      "console.log(vId);\r",
+                      "\r",
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment details fetched\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response format includes UTF‑8\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql(\"application/json; charset=utf-8\");\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "/* Get Id from Dashboard controller methods or store when Appointment created. */",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/{{appointmentId}}",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    "{{appointmentId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Dates Of Month Appointment",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Retrieve the current time to use as both the start time and end time.\r",
+                      "\r",
+                      "let startTime = new Date();\r",
+                      "let endTime = new Date(startTime.getTime() + 60 * 60 * 1000);\r",
+                      "\r",
+                      "function toISOWithOffset(date) {\r",
+                      "  // ISO string with Z at end\r",
+                      "  let iso = date.toISOString();\r",
+                      "  // Replace Z with +00:00\r",
+                      "  return iso.replace('Z', '+00:00');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "pm.environment.set(\"startTime\", startTimeFormatted);\r",
+                      "pm.environment.set(\"endTime\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(\"Start Time:\", startTimeFormatted);\r",
+                      "console.log(\"End Time (1 hour later):\", endTimeFormatted);\r",
+                      "\r",
+                      "// Preparing sample/dummy data for input fields \r",
+                      "\r",
+                      "function randomLetters(len) {\r",
+                      "  var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\";\r",
+                      "  var out = \"\";\r",
+                      "  for (var i = 0; i < len; i++) {\r",
+                      "    out += chars.charAt(Math.floor(Math.random() * chars.length));\r",
+                      "  }\r",
+                      "  return out;\r",
+                      "}\r",
+                      "\r",
+                      "var dummyAlphabets = randomLetters(20);\r",
+                      "\r",
+                      "var aptTitle = \"Test-\" + dummyAlphabets;\r",
+                      "var des = \"Description-\" + dummyAlphabets;\r",
+                      "var note = \"Notes-\"+ dummyAlphabets;\r",
+                      "\r",
+                      "pm.environment.set(\"aptTitle\", aptTitle);\r",
+                      "pm.environment.set(\"des\", des);\r",
+                      "pm.environment.set(\"note\", note);\r",
+                      "\r",
+                      "var dummyAlphanumeric = Math.random().toString(36).substring(2);\r",
+                      "\r",
+                      "var fname = \"Fname-\" + dummyAlphanumeric;\r",
+                      "var lname = \"Lname-\" + dummyAlphanumeric;\r",
+                      "var emel = \"Email\" + dummyAlphanumeric + \"@exampal.com\";\r",
+                      "\r",
+                      "pm.environment.set(\"fname\", fname);\r",
+                      "pm.environment.set(\"lname\",lname);\r",
+                      "pm.environment.set(\"emel\", emel);\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving appointment id as a environment variable\r",
+                      "\r",
+                      "let response = pm.response.json();\r",
+                      "let appointmentId = response[0];\r",
+                      "pm.environment.set(\"appointmentId\", appointmentId);\r",
+                      "console.log(appointmentId)\r",
+                      "\r",
+                      "pm.test(\"Apppointment has been created\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n    {\r\n        \"Start\": \"{{startTime}}\",\r\n        \"End\": \"{{endTime}}\",\r\n        /* Title/Subject of the meeting. */\r\n        \"Subject\": \"{{aptTitle}}\",\r\n        \"Description\": \"{{des}}\",\r\n        \"Notes\": \"{{note}}\",\r\n        /* Get from \"Host/Get Host Locations\". */\r\n        \"OccupierId\": 439,\r\n        /* At least one Visitor is required to create an Appointment. */\r\n        \"Visitors\": [\r\n            {\r\n                /* Required. */\r\n                \"firstName\": \"{{fname}}\",\r\n                /* Required. */\r\n                \"lastName\": \"{{lname}}\",\r\n                /* Required for invite to be sent. */\r\n                \"emailAddress\": \"{{emel}}\",\r\n                \"companyName\": \"sidComp\"\r\n                /* Uses Site default if not provided. */\r\n                //\"TypeId\": 744\r\n            }\r\n        ],\r\n        /* Required. Exactly one PrimaryHost is required to create an Appointment. */\r\n        //\"PrimaryHostUserId\": 40063,\r\n        \"PrimaryHostEmailAddress\": \"apitenanthost@example.com\",\r\n        \"AdditionalHosts\": [\r\n            // 40063,\r\n            // 40028\r\n        ],\r\n        \"AdditionalHostsEmailAddresses\": [\r\n            //\"pratul.pawar@yardi.com\"\r\n        ],\r\n        //\"RecurrenceSeries\" : \"4D2987C6-EB8D-496C-9438-25D2A52C2AB7\",\r\n        /* Optional. */\r\n        \"Recurrence\": {\r\n            /* Required. 0 = Daily, 1 = Weekly, 2 = DaysOfMonth, 3 = DatesOfMonth. */\r\n            \"Type\": 3,\r\n            /* Required. Date that recurrence will stop. */\r\n            \"End\": \"{{futureDatePlus10}}\",\r\n            /* Required. Greater than 0. 1 = every, 2 = alternating, 3 = every 3rd etc. */\r\n            \"RepeatInterval\": 1,\r\n            /* This is only used if Type = 1 (Weekly). Requires at least 1 value if Type == 1. */\r\n            /* 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n            \"DayOfWeekRecurrence\": [\r\n                3,\r\n                4\r\n            ],\r\n            /* This is only used if Type = 2 (DaysOfMonth). Requires at least 1 value if Type == 2. */\r\n            \"DayOfMonthRecurrence\": [\r\n                {\r\n                    /* Required. 0 = Sunday, 1 = Monday ... 6 = Saturday. */\r\n                    \"Day\": 3, \r\n                    /* Required. 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th, 4 = Last. */\r\n                    \"Occurrence\": 1\r\n                }\r\n            ],\r\n            /* This is only used if Type = 3 (DatesOfMonth). Requires at least 1 value if Type == 3. */\r\n            \"DateOfMonthRecurrence\": [\r\n                2,\r\n                3,\r\n                5,\r\n                7,\r\n                11\r\n            ]\r\n        }\r\n    }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Days Of Month Appointment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Saving Visitor id as a environment variable\r",
+                      "\r",
+                      "let vResponse = pm.response.json();\r",
+                      "let vId = vResponse.Visitors[0].Id;\r",
+                      "pm.environment.set(\"vId\", vId);\r",
+                      "console.log(vId);\r",
+                      "\r",
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment details fetched\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response format includes UTF‑8\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql(\"application/json; charset=utf-8\");\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "/* Get Id from Dashboard controller methods or store when Appointment created. */",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/{{appointmentId}}",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    "{{appointmentId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Cancel Appointment",
+          "item": [
+            {
+              "name": "Cancel Appointment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment Cancelled Successfully\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/cancel/{{appointmentId}}/false",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    "cancel",
+                    "{{appointmentId}}",
+                    "false"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel Recurrent Appointments",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Test Validations\r",
+                      "\r",
+                      "pm.test(\"Appointment Cancelled Successfully\", () => {\r",
+                      "  pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "/* true/false after Id to determine whether to cancel future recurrence appointments. */",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ysiBaseURI}}api/connect/appointments/cancel/{{appointmentId}}/true",
+                  "host": [
+                    "{{ysiBaseURI}}api"
+                  ],
+                  "path": [
+                    "connect",
+                    "appointments",
+                    "cancel",
+                    "{{appointmentId}}",
+                    "true"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Appointments",
+          "item": [
+            {
+              "name": "Search Appointments",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Fetched All Appointments\", ()=> {\r",
+                      "    pm.response.to.have.status(202);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Content type must be as follows\", ()=>{\r",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/json; charset=utf-8');\r",
+                      "})\r",
+                      "\r",
+                      "pm.test(\"Content Encoding must be gzip\", ()=> {\r",
+                      "    pm.expect(pm.response.headers.get('Content-Encoding')).to.eql('gzip');\r",
+                      "})\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for fetching appointment details is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for fetching appointment details is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}\r",
+                      "\r",
+                      "const jsonData = pm.response.json();\r",
+                      "\r",
+                      "pm.test(\"Data is apropriate\", ()=> {\r",
+                      "    pm.expect(jsonData).to.be.an(\"object\");\r",
+                      "    pm.expect(jsonData.Forecast).to.be.an(\"array\");\r",
+                      "    pm.expect(jsonData.Appointments).to.be.an(\"array\");\r",
+                      "})\r",
+                      "\r",
+                      "var schema = {\r",
+                      "  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\r",
+                      "  \"type\": \"object\",\r",
+                      "  \"properties\": {\r",
+                      "    \"TotalAppointments\": {\r",
+                      "      \"type\": \"integer\"\r",
+                      "    },\r",
+                      "    \"TotalVisitors\": {\r",
+                      "      \"type\": \"integer\"\r",
+                      "    },\r",
+                      "    \"SiteTime\": {\r",
+                      "      \"type\": \"string\"\r",
+                      "    },\r",
+                      "    \"Forecast\": {\r",
+                      "      \"type\": \"array\",\r",
+                      "      \"items\": [\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        }\r",
+                      "      ]\r",
+                      "    },\r",
+                      "    \"Appointments\": {\r",
+                      "      \"type\": \"array\",\r",
+                      "      \"items\": [\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Id\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            },\r",
+                      "            \"Subject\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Visitors\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            },\r",
+                      "            \"Host\": {\r",
+                      "              \"type\": \"object\",\r",
+                      "              \"properties\": {\r",
+                      "                \"Id\": {\r",
+                      "                  \"type\": \"integer\"\r",
+                      "                },\r",
+                      "                \"PersonId\": {\r",
+                      "                  \"type\": \"integer\"\r",
+                      "                },\r",
+                      "                \"FirstName\": {\r",
+                      "                  \"type\": \"string\"\r",
+                      "                },\r",
+                      "                \"LastName\": {\r",
+                      "                  \"type\": \"string\"\r",
+                      "                },\r",
+                      "                \"CompanyName\": {\r",
+                      "                  \"type\": \"string\"\r",
+                      "                },\r",
+                      "                \"AdhocHostName\": {\r",
+                      "                  \"type\": \"string\"\r",
+                      "                }\r",
+                      "              },\r",
+                      "              \"required\": [\r",
+                      "                \"Id\",\r",
+                      "                \"PersonId\",\r",
+                      "                \"FirstName\",\r",
+                      "                \"LastName\",\r",
+                      "                \"CompanyName\",\r",
+                      "                \"AdhocHostName\"\r",
+                      "              ]\r",
+                      "            },\r",
+                      "            \"Created\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"CreatedBy\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"CreateMethod\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Description\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"StartDate\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"PlannedStartTime\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"PlannedEndDate\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"PlannedEndTime\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"StatusName\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"HasRecurrenceSeries\": {\r",
+                      "              \"type\": \"boolean\"\r",
+                      "            },\r",
+                      "            \"Unplanned\": {\r",
+                      "              \"type\": \"boolean\"\r",
+                      "            },\r",
+                      "            \"SiteTimeZoneName\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"DateFormat\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"FinishedAppointments\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"BusiestTenants\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"ForecastLabels\": {\r",
+                      "              \"type\": \"array\",\r",
+                      "              \"items\": [\r",
+                      "                {\r",
+                      "                  \"type\": \"string\"\r",
+                      "                }\r",
+                      "              ]\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Id\",\r",
+                      "            \"Subject\",\r",
+                      "            \"Visitors\",\r",
+                      "            \"Host\",\r",
+                      "            \"Created\",\r",
+                      "            \"CreatedBy\",\r",
+                      "            \"CreateMethod\",\r",
+                      "            \"Description\",\r",
+                      "            \"StartDate\",\r",
+                      "            \"PlannedStartTime\",\r",
+                      "            \"PlannedEndDate\",\r",
+                      "            \"PlannedEndTime\",\r",
+                      "            \"StatusName\",\r",
+                      "            \"HasRecurrenceSeries\",\r",
+                      "            \"Unplanned\",\r",
+                      "            \"SiteTimeZoneName\",\r",
+                      "            \"DateFormat\",\r",
+                      "            \"FinishedAppointments\",\r",
+                      "            \"BusiestTenants\",\r",
+                      "            \"ForecastLabels\"\r",
+                      "          ]\r",
+                      "        }\r",
+                      "      ]\r",
+                      "    },\r",
+                      "    \"TenantAppointments\": {\r",
+                      "      \"type\": \"array\",\r",
+                      "      \"items\": [\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        }\r",
+                      "      ]\r",
+                      "    },\r",
+                      "    \"AppointmentStates\": {\r",
+                      "      \"type\": \"array\",\r",
+                      "      \"items\": [\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        }\r",
+                      "      ]\r",
+                      "    },\r",
+                      "    \"PlannedAndUnplanned\": {\r",
+                      "      \"type\": \"array\",\r",
+                      "      \"items\": [\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        }\r",
+                      "      ]\r",
+                      "    },\r",
+                      "    \"CountByCreateMethod\": {\r",
+                      "      \"type\": \"array\",\r",
+                      "      \"items\": [\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        },\r",
+                      "        {\r",
+                      "          \"type\": \"object\",\r",
+                      "          \"properties\": {\r",
+                      "            \"Label\": {\r",
+                      "              \"type\": \"string\"\r",
+                      "            },\r",
+                      "            \"Value\": {\r",
+                      "              \"type\": \"integer\"\r",
+                      "            }\r",
+                      "          },\r",
+                      "          \"required\": [\r",
+                      "            \"Label\",\r",
+                      "            \"Value\"\r",
+                      "          ]\r",
+                      "        }\r",
+                      "      ]\r",
+                      "    }\r",
+                      "  },\r",
+                      "  \"required\": [\r",
+                      "    \"TotalAppointments\",\r",
+                      "    \"TotalVisitors\",\r",
+                      "    \"SiteTime\",\r",
+                      "    \"Forecast\",\r",
+                      "    \"Appointments\",\r",
+                      "    \"TenantAppointments\",\r",
+                      "    \"AppointmentStates\",\r",
+                      "    \"PlannedAndUnplanned\",\r",
+                      "    \"CountByCreateMethod\"\r",
+                      "  ]\r",
+                      "}\r",
+                      "\r",
+                      "pm.test(\"The data saved and fetched correctly from the database\", ()=>{\r",
+                      "    pm.expect(tv4.validate(jsonData,schema)).to.be.true;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "let now = new Date();\r",
+                      "\r",
+                      "// Yesterday at 00:00:00\r",
+                      "let startTime = new Date(now);\r",
+                      "startTime.setDate(now.getDate() - 1);\r",
+                      "startTime.setHours(0, 0, 0, 0);\r",
+                      "\r",
+                      "// Today at 23:59:59\r",
+                      "let endTime = new Date(now);\r",
+                      "endTime.setHours(23, 59, 59, 0);\r",
+                      "\r",
+                      "// Format to ISO 8601 with +00:00 offset\r",
+                      "function toISOWithOffset(date) {\r",
+                      "    let iso = date.toISOString();\r",
+                      "    return iso.replace('Z', '+05:30');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "// Set variables in Postman\r",
+                      "pm.variables.set(\"startTimeForSearch\", startTimeFormatted);\r",
+                      "pm.variables.set(\"endTimeForSearch\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(startTimeFormatted)\r",
+                      "console.log(endTimeFormatted)\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    /* Required. Must be in ISO 8601 format. */\r\n        \"Start\": \"{{startTimeForSearch}}\",\r\n        \"End\": \"{{endTimeForSearch}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/dashboard/appointments/search?searchTerm=",
+                  "protocol": "https",
+                  "host": [
+                    "bluepoint",
+                    "elevateqa",
+                    "cafe"
+                  ],
+                  "path": [
+                    "bluepointnet",
+                    "api",
+                    "connect",
+                    "dashboard",
+                    "appointments",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "searchTerm",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Visitors",
+          "item": [
+            {
+              "name": "Search Visitors",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "let now = new Date();\r",
+                      "\r",
+                      "// Yesterday at 00:00:00\r",
+                      "let startTime = new Date(now);\r",
+                      "startTime.setDate(now.getDate() - 1);\r",
+                      "startTime.setHours(0, 0, 0, 0);\r",
+                      "\r",
+                      "// Today at 23:59:59\r",
+                      "let endTime = new Date(now);\r",
+                      "endTime.setHours(23, 59, 59, 0);\r",
+                      "\r",
+                      "// Format to ISO 8601 with +00:00 offset\r",
+                      "function toISOWithOffset(date) {\r",
+                      "    let iso = date.toISOString();\r",
+                      "    return iso.replace('Z', '+05:30');\r",
+                      "}\r",
+                      "\r",
+                      "let startTimeFormatted = toISOWithOffset(startTime);\r",
+                      "let endTimeFormatted = toISOWithOffset(endTime);\r",
+                      "\r",
+                      "// Set variables in Postman\r",
+                      "pm.variables.set(\"startTimeForSearch\", startTimeFormatted);\r",
+                      "pm.variables.set(\"endTimeForSearch\", endTimeFormatted);\r",
+                      "\r",
+                      "console.log(startTimeFormatted)\r",
+                      "console.log(endTimeFormatted)\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Fetched all visitors\", ()=> {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "if (pm.response.responseTime < 600) {\r",
+                      "    pm.test(\"Response time for fetching visitor details is less than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "} else {\r",
+                      "    pm.test(\"Response time for fetching visitor details is more than 600ms\", ()=>{\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                      "});\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    /* Required. Must be in ISO 8601 format. Omitting the offset may cause unexpected results. */\r\n    \"Start\": \"{{startTimeForSearch}}\",\r\n    \"End\": \"{{endTimeForSearch}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/dashboard/visitors/search?searchTerm=",
+                  "protocol": "https",
+                  "host": [
+                    "bluepoint",
+                    "elevateqa",
+                    "cafe"
+                  ],
+                  "path": [
+                    "bluepointnet",
+                    "api",
+                    "connect",
+                    "dashboard",
+                    "visitors",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "searchTerm",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tenant",
+      "item": [
+        {
+          "name": "Create Tenant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const tenantId = pm.response.text().trim();  \r",
+                  "pm.environment.set(\"tenantId\", tenantId);\r",
+                  "console.log(\"Saved tenantId:\", tenantId);\r",
+                  "\r",
+                  "// Test Validation\r",
+                  "\r",
+                  "pm.test(\"Tenant has been created\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating tenant is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating tenant is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate a random 3-digit number (100-999) in Pre-request Script\r",
+                  "const randomThreeDigit = Math.floor(Math.random() * 900) + 100;\r",
+                  "pm.environment.set(\"randomNumber\", randomThreeDigit);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    /* Required. The public-facing name for the tenant/occupier - for use in emails and when viewing it in Bluepoint. */\r\n    \"Name\": \"API Tenant Creation {{randomNumber}}\",\r\n    /* Required. Used to identify relationships between Bluepoint Users/visitors. */\r\n    \"CompanyName\" : \"API Company\",\r\n    \"SiteId\" : 46,\r\n    \"ExternalReference\" : \"API-Ext-Ref {{randomNumber}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/tenants",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "tenants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Tenant Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Tenant data updated successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Tenant details have been fetched successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`Failed to update tenant details for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Failed to fetch tenant details - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to fetch tenant details - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for updating tenant details is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for updating tenant details is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    /* Required. Get Tenants that your account has permissions for at \"Sites/Get Site Occupiers\". */\r\n    \"Id\": {{tenantId}},\r\n    /* Required. The public-facing name for the tenant/occupier - for use in emails and when viewing it in Bluepoint. */\r\n    \"Name\": \"API Tenant Creation {{randomNumber}}\",\r\n    /* Required. Used to identify relationships between Bluepoint Users/visitors. */\r\n    \"CompanyName\": \"Tenant Company\",\r\n    /* Required. Can be changed by a Subscription/Site level Superuser/Administrator/ApiAdministrator but not any lower Role/Scope. */\r\n    \"IsDisabled\": false,\r\n    \"HostVisitorArrivalNotificationOptions\": 1,\r\n    \"Note\": \"4rd floor in icc tech park\",\r\n    \"Location\" : \"ICC Tech Park\",\r\n    \"ExternalReference\" : \"API-Ext-Ref1 {{randomNumber}}\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tenant Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Tenant data fetched successfully tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Tenant details have been fetched successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`Failed to fetch tenant details for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to fetch tenant details - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to fetch tenant details - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for fetching tenant details is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for fetching tenant details is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/tenants/{{tenantId}}",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "tenants",
+                "{{tenantId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Email Template Configuration(Pending)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Email template updated successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Tenant details have been fetched successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to update the tenant details for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to fetch tenant details - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to fetch tenant details - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for updating email template is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for updating email template is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "/* Overrides Site settings. */\r\n{\r\n    /* Each property IS required if you wish to change anything on the template. */\r\n    \"VisitorAppointmentInviteOptions\": {\r\n        \"SenderName\": \"Siddhant's API\",\r\n        /* Email Subject field. */\r\n        \"Subject\": \"Your Appointment details\",\r\n        \"TextTemplate\": \"Hello $var.VisitorFirstName,\\n\\nYou have been invited to a meeting by $var.HostFullName at $var.OccupierName.\\n\\nWe want you to have a great experience with us, and that starts before you even get here. So we’re sending you some information about your appointment.\\n\\n$var.AppointmentTitle with $var.HostFirstName on $var.WhenDate at $var.WhenTime\\n\\n$var.SiteAddress\\n\\n$var.Image1\",\r\n        \"ShowQrCode\": true,\r\n        \"ShowMap\": true,\r\n        \"ShowWallets\": false,\r\n        /* If set to inactive i.e false then the Bluepoint default will be used. */\r\n        \"IsActive\": true\r\n    },\r\n    \"VisitorAppointmentCancelledOptions\": {\r\n        \"Subject\": \"Your Appointment has been cancelled\",\r\n        \"TextTemplate\": \"Hello $var.VisitorFirstName,\\n\\nYour invitation to the meeting on $var.WhenDate with $var.HostFullName at $var.OccupierName has been cancelled.\",\r\n        \"IsActive\": false\r\n    },\r\n    \"VisitorAppointmentUpdatedOptions\": {\r\n        \"Subject\": \"Your Appointment details have changed\",\r\n        \"TextTemplate\": \"Hello $var.VisitorFirstName,\\n\\nThe details of your meeting with $var.HostFullName at $var.OccupierName have changed. Please refer to this email for future reference of the meeting details.\\n\\n$var.AppointmentTitle with $var.HostFirstName on $var.WhenDate at $var.WhenTime\\n\\n$var.SiteAddress\",\r\n        \"ShowQrCode\": true,\r\n        \"ShowMap\": true,\r\n        \"IsActive\": false\r\n    },\r\n    \"HostVisitorCheckedInOptions\": {\r\n        \"Subject\": \"Your Visitor(s) have arrived\",\r\n        \"TextTemplate\": \"Hello $var.HostFirstName,\\n\\nOne or more of your Visitors have arrived for your Appointment today at $var.WhenTime.\\n\\nThe Visitor(s) that have arrived are: $var.VisitorsFullNames\",\r\n        \"IsActive\": true\r\n    },\r\n    \"HostAppointmentCreatedOptions\": {\r\n    \"Subject\": \"Your appointment confirmation\",\r\n    \"TextTemplate\": \"Hello $var.HostFirstName,\\n\\nYour appointment has been created.\\n\\nSee below for the confirmation details of your appointment.\\n\\n$var.AppointmentTitle on $var.WhenDate at $var.WhenTime\",\r\n    \"IsActive\": true,\r\n    \"IsDefault\": true\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants/{{tenantId}}/emailtemplates",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants",
+                "{{tenantId}}",
+                "emailtemplates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Email Template Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Email template fetched successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Tenant details have been fetched successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to fetch the tenant details for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to fetch tenant details - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to fetch tenant details - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for fetching email template is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for fetching email template is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/tenants/{{tenantId}}/emailtemplates",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "tenants",
+                "{{tenantId}}",
+                "emailtemplates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Gateway Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Gateway configurations updated successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Gateway configurations have been updated successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to update Gateway configurations for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to update Gateway configurations  - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to update Gateway configurations  - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for updating email template is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for updating email template is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    // null = Site default, true = Yes, false = No \r\n    // for check in required at Desk/kiosk\r\n    \"GrantAccessOnCheckIn\": true,\r\n    \"ProfileId\": \"\",\r\n    \"CustomProperties\": {\r\n        \"Radha\": \"Property_Value1\",\r\n        \"Krishna\": \"Property_Value2\",\r\n        \"Ram\": \"Property_Value3\",\r\n        \"Shiva\": \"Property_Value4\"\r\n    }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants/{{tenantId}}/gateway",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants",
+                "{{tenantId}}",
+                "gateway"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Gateway Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Gateway configurations fetched successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Gateway configurations have been fetched successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to update Gateway configurations for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to fetched Gateway configurations  - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to fetched Gateway configurations  - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for fetching Gateway configurations is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for fetching Gateway configurations is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants/{{tenantId}}/gateway",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants",
+                "{{tenantId}}",
+                "gateway"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Data Retention",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Data Retention updated successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Data Retention have been updated successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to update Data Retention for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to update Data Retention  - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to update Data Retention  - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for updating Data Retention is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for updating Data Retention is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Id\": {{tenantId}},\r\n    /*  \r\n        null = use Site default. \r\n        0 = anonymise as soon as we are done with the data. \r\n    */\r\n    \"DataRetentionPeriodInDays\" : 365\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants/data",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants",
+                "data"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Data Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Data retention period fetched successfully for tenant id - ${tenantId}`, () => {\r",
+                  "        console.log(`Data retention period have been fetched successfully - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to fetch Data retention period for tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`Failed to fetched Data retention period  - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`Failed to fetched Data retention period  - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for fetching Data retention period is less than 999ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for fetching Data retention period is more than 999ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants/{{tenantId}}/data",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants",
+                "{{tenantId}}",
+                "data"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Tenant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validation\r",
+                  "\r",
+                  "const tenantId = pm.environment.get(\"tenantId\");\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.test(`Tenant deleted successfully - tenant id - ${tenantId}.`, () => {\r",
+                  "        console.log(`Tenant deleted successfully - - ${tenantId}`);\r",
+                  "        pm.expect(pm.response.code).to.equal(200);\r",
+                  "    });\r",
+                  "} else {\r",
+                  "    pm.test(`failed to delete the tenant - tenant id - ${tenantId} - Failed`, () => {\r",
+                  "        console.log(`failed to delete the tenant - tenant id  - ${tenantId} (Status: ${pm.response.code})`);\r",
+                  "        pm.expect.fail(`failed to delete the tenant  - Status: ${pm.response.code}`);\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  "if (pm.response.responseTime < 1999) {\r",
+                  "    pm.test(\"Response time for deleting the tenant is less than 1999ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for deleting the tenant is more than 1999ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(999);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ysiBaseURI}}api/connect/tenants/delete/{{tenantId}}",
+              "host": [
+                "{{ysiBaseURI}}api"
+              ],
+              "path": [
+                "connect",
+                "tenants",
+                "delete",
+                "{{tenantId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reception",
+      "item": [
+        {
+          "name": "List of Visitors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/reception/lobby/visitors/today",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "reception",
+                "lobby",
+                "visitors",
+                "today"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Overview",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let today = new Date();\r",
+                  "\r",
+                  "let year = today.getFullYear();\r",
+                  "let month = String(today.getMonth() + 1).padStart(2, '0');\r",
+                  "let day = String(today.getDate()).padStart(2, '0');\r",
+                  "\r",
+                  "let formattedDate = `${year}-${month}-${day}`;\r",
+                  "\r",
+                  "pm.environment.set(\"currentDateA\", formattedDate);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validations\r",
+                  "\r",
+                  "pm.test(\"Visitor has checked in\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"siteId\": 46,\r\n    /* Required. */\r\n    \"Start\": \"{{currentDateA}}T00:00:00.000+00:00\",\r\n    /* Required. */\r\n    \"End\": \"{{currentDateA}}T23:59:59.999+00:00\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/analytics/overview",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "analytics",
+                "overview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analytics-overview-table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validations\r",
+                  "\r",
+                  "pm.test(\"Visitor has checked in\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/yarditable/settings/table-views/analytics-overview-table",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "yarditable",
+                "settings",
+                "table-views",
+                "analytics-overview-table"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Overview/Appointments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validations\r",
+                  "\r",
+                  "pm.test(\"Visitor has checked in\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    /* Required. Must be your key's active Site. */\r\n    \"siteId\": 46,\r\n    /* Required. */\r\n    \"Start\": \"{{currentDateA}}T00:00:00.000+00:00\",\r\n    /* Required. */\r\n    \"End\": \"{{currentDateA}}T23:59:59.999+00:00\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/analytics/appointments/overview",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "analytics",
+                "appointments",
+                "overview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analytics-appointment-table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validations\r",
+                  "\r",
+                  "pm.test(\"Visitor has checked in\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/yarditable/settings/table-views/analytics-appointment-table",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "yarditable",
+                "settings",
+                "table-views",
+                "analytics-appointment-table"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Overview/Visitors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validations\r",
+                  "\r",
+                  "pm.test(\"Visitor has checked in\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"siteId\": 46,\r\n    \"Start\": \"{{currentDateA}}T00:00:00.000+00:00\",\r\n    \"End\": \"{{currentDateA}}T23:59:59.999+00:00\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/connect/analytics/visitors/overview",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "connect",
+                "analytics",
+                "visitors",
+                "overview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analytics Visitor Table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test Validations\r",
+                  "\r",
+                  "pm.test(\"Visitor has checked in\", () => {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.responseTime < 600) {\r",
+                  "    pm.test(\"Response time for creating an appointment is less than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "} else {\r",
+                  "    pm.test(\"Response time for creating an appointment is more than 600ms\", ()=>{\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(600);\r",
+                  "});\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://bluepoint.elevateqa.cafe/bluepointnet/api/yarditable/settings/table-views/analytics-visitor-table",
+              "protocol": "https",
+              "host": [
+                "bluepoint",
+                "elevateqa",
+                "cafe"
+              ],
+              "path": [
+                "bluepointnet",
+                "api",
+                "yarditable",
+                "settings",
+                "table-views",
+                "analytics-visitor-table"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2lkZGhhbnQuc2F0a2FyQHlhcmRpLmNvbSIsInN1YiI6InNpZGRoYW50LnNhdGthckB5YXJkaS5jb20iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9zaWQiOiIxNDA3MyIsIklzUmVhZE9ubHkiOiJGYWxzZSIsIlN1cHBvcnRVc2VyIjoiRmFsc2UiLCJjbGllbnRkb21haW4iOiJibHVlcG9pbnQiLCJwcm9kdWN0bmFtZSI6ImVsZXZhdGVuZXQiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJCbHVlcG9pbnQtQmx1ZXBvaW50U3VwcG9ydCIsIlByb2R1Y3RzQWxsb3dlZCI6ImJsdWVwb2ludG5ldCIsIlVzZXJMb2dpbkdVSUQiOiJmMWNiZDY3NS1kOGQyLTQ3YjUtYWFjZC0wNTk0MzNkZTRmNTgiLCJuYmYiOjE3NzMyMDMzMTYsImV4cCI6MTc3MzIxMDUxNiwiaXNzIjoiYmx1ZXBvaW50LmVsZXZhdGVxYS5jYWZlIiwiYXVkIjoiWW14MVpYQnZhVzUwIn0.unD_QqnsfZea-PfoZRubeks02Gv_sQRGple5_3SJpOg",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "kioskId",
+      "value": ""
+    },
+    {
+      "key": "kioskoptionId",
+      "value": ""
+    },
+    {
+      "key": "kioskVisitorId",
+      "value": ""
+    },
+    {
+      "key": "KioskAptId",
+      "value": ""
+    }
+  ]
+}
